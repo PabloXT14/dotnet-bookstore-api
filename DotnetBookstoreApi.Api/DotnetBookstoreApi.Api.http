@@ -1,0 +1,6 @@
+@DotnetBookstoreApi.Api_HostAddress = http://localhost:5247
+
+GET {{DotnetBookstoreApi.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
