@@ -8,4 +8,6 @@ public class Book
     public string Genre { get; set; } = string.Empty;
     public decimal Price { get; set; }
     public int Stock { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.Now;
+    public DateTime UpdatedAt { get; set; } = DateTime.Now;
 }
