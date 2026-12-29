@@ -1,5 +1,5 @@
 using DotnetBookstoreApi.Api.Data;
-using Microsoft.EntityFrameworkCore;
+using DotnetBookstoreApi.Api.Services;
 using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -9,9 +9,8 @@ builder.Services.AddControllers();
 builder.Services.AddOpenApi();
 builder.Services.AddRouting(options => options.LowercaseUrls = true);
 
-builder.Services.AddDbContext<AppDbContext>(options =>
-    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection"))
-);
+builder.Services.AddData(builder.Configuration);
+builder.Services.AddServices();
 
 var app = builder.Build();
 
