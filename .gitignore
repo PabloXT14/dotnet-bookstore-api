@@ -483,3 +483,10 @@ $RECYCLE.BIN/
 
 # Rider IDE
 .idea/
+
+# Database
+**.db
+*.db-shm
+*.db-wal
+*.sqlite-shm
+*.sqlite-wal
