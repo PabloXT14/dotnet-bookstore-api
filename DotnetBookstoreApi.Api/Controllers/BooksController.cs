@@ -17,6 +17,7 @@ public class BooksController(
     [HttpPost]
     [ProducesResponseType(typeof(ResponseCreateBookJson), StatusCodes.Status201Created)]
     [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Create([FromBody] RequestCreateBookJson request)
     {
         var validationResult = await _createBookValidator.ValidateAsync(request);
