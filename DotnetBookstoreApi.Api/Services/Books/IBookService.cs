@@ -5,7 +5,7 @@ namespace DotnetBookstoreApi.Api.Services.Books;
 
 public interface IBookService
 {
-    Task<ResponseBookJson> Create(RequestCreateBookJson request);
+    Task<ResponseCreateBookJson> Create(RequestCreateBookJson request);
     Task<List<ResponseShortBookJson>> GetAll();
     Task<ResponseBookJson?> GetById(Guid id);
     Task? Update(Guid id, RequestUpdateBookJson request);

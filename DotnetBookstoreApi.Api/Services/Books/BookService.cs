@@ -15,7 +15,7 @@ public class BookService : IBookService
         _dbContext = dbContext;
     }
 
-    public async Task<ResponseBookJson> Create(RequestCreateBookJson request)
+    public async Task<ResponseCreateBookJson> Create(RequestCreateBookJson request)
     {
         var exists = await _dbContext.Books.AnyAsync(book =>
             book.Title == request.Title &&
@@ -43,7 +43,10 @@ public class BookService : IBookService
 
         await _dbContext.SaveChangesAsync();
 
-        return (await GetById(book.Id))!;
+        return new ResponseCreateBookJson
+        {
+            Id = book.Id
+        };
     }
 
     public async Task<List<ResponseShortBookJson>> GetAll()
