@@ -54,4 +54,22 @@ public class BooksController(
         var books = await _bookService.GetAll();
         return Ok(books);
     }
+
+    [HttpGet("{id}")]
+    [ProducesResponseType(typeof(ResponseBookJson), StatusCodes.Status200OK)]
+    [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> GetById([FromRoute] Guid id)
+    {
+        var book = await _bookService.GetById(id);
+
+        if (book == null)
+        {
+            return NotFound(new ResponseErrorJson
+            {
+                Errors = ["Book not found"]
+            });
+        }
+
+        return Ok(book);
+    }
 }
