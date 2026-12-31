@@ -50,9 +50,11 @@ public class BooksController(
 
     [HttpGet]
     [ProducesResponseType(typeof(List<ResponseShortBookJson>), StatusCodes.Status200OK)]
-    public async Task<IActionResult> GetAll()
+    public async Task<IActionResult> GetAll(
+        [FromQuery] RequestFilterBookJson filter
+    )
     {
-        var books = await _bookService.GetAll();
+        var books = await _bookService.GetAll(filter);
         return Ok(books);
     }
 

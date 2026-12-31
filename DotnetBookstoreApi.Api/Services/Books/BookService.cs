@@ -49,10 +49,37 @@ public class BookService : IBookService
         };
     }
 
-    public async Task<List<ResponseShortBookJson>> GetAll()
+    public async Task<List<ResponseShortBookJson>> GetAll(RequestFilterBookJson filter)
     {
-        return await _dbContext.Books
-            .AsNoTracking()
+        var query = _dbContext.Books.AsNoTracking();
+
+        if (!string.IsNullOrWhiteSpace(filter.Title))
+        {
+            query = query.Where(b => b.Title.Contains(filter.Title));
+        }
+
+        if (!string.IsNullOrWhiteSpace(filter.Author))
+        {
+            query = query.Where(b => b.Author.Contains(filter.Author));
+        }
+
+        if (filter.Genre.HasValue)
+        {
+            query = query.Where(b => b.Genre == filter.Genre);
+        }
+
+        if (filter.MinPrice.HasValue)
+        {
+            query = query.Where(b => b.Price >= filter.MinPrice);
+        }
+
+        if (filter.MaxPrice.HasValue)
+        {
+            query = query.Where(b => b.Price <= filter.MaxPrice);
+        }
+
+        return await query
+            .OrderBy(b => b.Title)
             .Select(book => new ResponseShortBookJson
             {
                 Id = book.Id,
