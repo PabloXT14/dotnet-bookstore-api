@@ -47,6 +47,7 @@ public class BooksController(
         }
     }
 
+
     [HttpGet]
     [ProducesResponseType(typeof(List<ResponseShortBookJson>), StatusCodes.Status200OK)]
     public async Task<IActionResult> GetAll()
@@ -54,6 +55,7 @@ public class BooksController(
         var books = await _bookService.GetAll();
         return Ok(books);
     }
+
 
     [HttpGet("{id}")]
     [ProducesResponseType(typeof(ResponseBookJson), StatusCodes.Status200OK)]
@@ -72,6 +74,7 @@ public class BooksController(
 
         return Ok(book);
     }
+
 
     [HttpPut("{id}")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
@@ -107,6 +110,25 @@ public class BooksController(
             return NotFound(new ResponseErrorJson
             {
                 Errors = errorMessages
+            });
+        }
+
+        return NoContent();
+    }
+
+
+    [HttpDelete("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Delete([FromRoute] Guid id)
+    {
+        var deleted = await _bookService.Delete(id);
+
+        if (!deleted)
+        {
+            return NotFound(new ResponseErrorJson
+            {
+                Errors = ["Book not found"]
             });
         }
 
