@@ -72,4 +72,44 @@ public class BooksController(
 
         return Ok(book);
     }
+
+    [HttpPut("{id}")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status400BadRequest)]
+    [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status404NotFound)]
+    public async Task<IActionResult> Update([FromRoute] Guid id, [FromBody] RequestUpdateBookJson request)
+    {
+        var validationResult = await _updateBookValidator.ValidateAsync(request);
+
+        List<string> errorMessages = [];
+
+        if (!validationResult.IsValid)
+        {
+            errorMessages.AddRange(validationResult.Errors.Select(error => error.ErrorMessage).ToList());
+
+            return BadRequest(new ResponseErrorJson
+            {
+                Errors = errorMessages
+            });
+        }
+
+        try
+        {
+            await _bookService.Update(id, request);
+        }
+        catch (KeyNotFoundException)
+        {
+            errorMessages.Add("Book not found");
+        }
+
+        if (errorMessages.Count > 0)
+        {
+            return NotFound(new ResponseErrorJson
+            {
+                Errors = errorMessages
+            });
+        }
+
+        return NoContent();
+    }
 }

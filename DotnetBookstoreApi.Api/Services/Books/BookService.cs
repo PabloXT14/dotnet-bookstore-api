@@ -91,7 +91,7 @@ public class BookService : IBookService
 
         if (book == null)
         {
-            throw new Exception("Book not found.");
+            throw new KeyNotFoundException("Book not found.");
         }
 
         book.Title = request.Title;
