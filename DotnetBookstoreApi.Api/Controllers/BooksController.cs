@@ -9,9 +9,7 @@ namespace DotnetBookstoreApi.Api.Controllers;
 [ApiController]
 [Route("api/[controller]")]
 public class BooksController(
-    IBookService _bookService,
-    IValidator<RequestCreateBookJson> _createBookValidator,
-    IValidator<RequestUpdateBookJson> _updateBookValidator
+    IBookService _bookService
 ) : ControllerBase
 {
     [HttpPost]
@@ -20,31 +18,9 @@ public class BooksController(
     [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status409Conflict)]
     public async Task<IActionResult> Create([FromBody] RequestCreateBookJson request)
     {
-        var validationResult = await _createBookValidator.ValidateAsync(request);
+        var result = await _bookService.Create(request);
 
-        if (!validationResult.IsValid)
-        {
-            var errorMessages = validationResult.Errors.Select(error => error.ErrorMessage).ToList();
-
-            return BadRequest(new ResponseErrorJson
-            {
-                Errors = errorMessages
-            });
-        }
-
-        try
-        {
-            var result = await _bookService.Create(request);
-
-            return Created(string.Empty, result);
-        }
-        catch (InvalidOperationException ex)
-        {
-            return Conflict(new ResponseErrorJson
-            {
-                Errors = [ex.Message]
-            });
-        }
+        return Created(string.Empty, result);
     }
 
 
@@ -66,14 +42,6 @@ public class BooksController(
     {
         var book = await _bookService.GetById(id);
 
-        if (book == null)
-        {
-            return NotFound(new ResponseErrorJson
-            {
-                Errors = ["Book not found"]
-            });
-        }
-
         return Ok(book);
     }
 
@@ -84,36 +52,7 @@ public class BooksController(
     [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Update([FromRoute] Guid id, [FromBody] RequestUpdateBookJson request)
     {
-        var validationResult = await _updateBookValidator.ValidateAsync(request);
-
-        List<string> errorMessages = [];
-
-        if (!validationResult.IsValid)
-        {
-            errorMessages.AddRange(validationResult.Errors.Select(error => error.ErrorMessage).ToList());
-
-            return BadRequest(new ResponseErrorJson
-            {
-                Errors = errorMessages
-            });
-        }
-
-        try
-        {
-            await _bookService.Update(id, request);
-        }
-        catch (KeyNotFoundException)
-        {
-            errorMessages.Add("Book not found");
-        }
-
-        if (errorMessages.Count > 0)
-        {
-            return NotFound(new ResponseErrorJson
-            {
-                Errors = errorMessages
-            });
-        }
+        await _bookService.Update(id, request);
 
         return NoContent();
     }
@@ -124,15 +63,7 @@ public class BooksController(
     [ProducesResponseType(typeof(ResponseErrorJson), StatusCodes.Status404NotFound)]
     public async Task<IActionResult> Delete([FromRoute] Guid id)
     {
-        var deleted = await _bookService.Delete(id);
-
-        if (!deleted)
-        {
-            return NotFound(new ResponseErrorJson
-            {
-                Errors = ["Book not found"]
-            });
-        }
+        await _bookService.Delete(id);
 
         return NoContent();
     }

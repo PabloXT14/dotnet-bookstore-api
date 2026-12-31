@@ -1,4 +1,5 @@
 using DotnetBookstoreApi.Api.Data;
+using DotnetBookstoreApi.Api.Filters;
 using DotnetBookstoreApi.Api.Services;
 using DotnetBookstoreApi.Api.Validators;
 using Scalar.AspNetCore;
@@ -13,6 +14,12 @@ builder.Services.AddRouting(options => options.LowercaseUrls = true);
 builder.Services.AddData(builder.Configuration);
 builder.Services.AddServices();
 builder.Services.AddValidators();
+
+// Error handling
+builder.Services.AddMvc(options =>
+{
+    options.Filters.Add<ExceptionFilter>();
+});
 
 var app = builder.Build();
 

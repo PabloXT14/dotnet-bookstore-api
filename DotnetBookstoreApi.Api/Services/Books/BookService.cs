@@ -2,6 +2,8 @@ using DotnetBookstoreApi.Api.Communication.Requests;
 using DotnetBookstoreApi.Api.Communication.Responses;
 using DotnetBookstoreApi.Api.Data;
 using DotnetBookstoreApi.Api.Entities;
+using DotnetBookstoreApi.Api.Exceptions;
+using DotnetBookstoreApi.Api.Validators.Book;
 using Microsoft.EntityFrameworkCore;
 
 namespace DotnetBookstoreApi.Api.Services.Books;
@@ -17,6 +19,8 @@ public class BookService : IBookService
 
     public async Task<ResponseCreateBookJson> Create(RequestCreateBookJson request)
     {
+        await ValidateCreateBook(request);
+
         var exists = await _dbContext.Books.AnyAsync(book =>
             book.Title == request.Title &&
             book.Author == request.Author
@@ -24,7 +28,7 @@ public class BookService : IBookService
 
         if (exists)
         {
-            throw new Exception("A book with this title and author already exists.");
+            throw new AlreadyExistsException("A book with this title and author already exists.");
         }
 
         var book = new Book
@@ -97,7 +101,10 @@ public class BookService : IBookService
             .AsNoTracking()
             .FirstOrDefaultAsync(b => b.Id == id);
 
-        if (book == null) return null;
+        if (book == null)
+        {
+            throw new NotFoundException("Book not found.");
+        }
 
         return new ResponseBookJson
         {
@@ -114,11 +121,13 @@ public class BookService : IBookService
 
     public async Task Update(Guid id, RequestUpdateBookJson request)
     {
+        await ValidateUpdateBook(request);
+
         var book = await _dbContext.Books.FirstOrDefaultAsync(b => b.Id == id);
 
         if (book == null)
         {
-            throw new KeyNotFoundException("Book not found.");
+            throw new NotFoundException("Book not found.");
         }
 
         book.Title = request.Title;
@@ -137,12 +146,38 @@ public class BookService : IBookService
 
         if (book == null)
         {
-            return false;
+            throw new NotFoundException("Book not found.");
         }
 
         _dbContext.Books.Remove(book);
         await _dbContext.SaveChangesAsync();
 
         return true;
+    }
+
+
+    // Additional methods for filtering and sorting can be added here as needed.
+    private async Task ValidateCreateBook(RequestCreateBookJson request)
+    {
+        var result = new CreateBookValidator().Validate(request);
+
+        if (!result.IsValid)
+        {
+            var errorMessages = result.Errors.Select(e => e.ErrorMessage).ToList();
+
+            throw new ErrorOnValidationException(errorMessages);
+        }
+    }
+
+    private async Task ValidateUpdateBook(RequestUpdateBookJson request)
+    {
+        var result = new UpdateBookValidator().Validate(request);
+
+        if (!result.IsValid)
+        {
+            var errorMessages = result.Errors.Select(e => e.ErrorMessage).ToList();
+
+            throw new ErrorOnValidationException(errorMessages);
+        }
     }
 }
